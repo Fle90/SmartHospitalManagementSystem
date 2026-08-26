@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../SmartHospitalSystem.Core/SmartHospitalSystem.Core.csproj" />
+  <Project Path="../SmartHospitalSystem.Infrastructure/SmartHospitalSystem.Infrastructure.csproj" />
+  <Project Path="../SmartHospitalSystem.Services/SmartHospitalSystem.Services.csproj" />
+  <Project Path="SmartHospital.csproj" />
+</Solution>
