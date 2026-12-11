@@ -8,7 +8,7 @@ namespace SmartHospitalSystem.Core.Interfaces
 {
     public interface IPaymentService
     {
-        Task<PaymentDto> PayInvoiceAsync(CreatePaymentDto payment);
+        Task<PaymentDto> PayInvoiceAsync(CreatePaymentDto payment, string userId);
         Task<PaymentDto> GetPaymentByIdAsync(int paymentId, string userId, bool isPatient);
         Task<PaginationResult<PaymentDto>> GetPaymentsByInvoiceIdAsync(int invoiceId, string userId, bool isPatient,PaginationParams? paginationParams);
     }

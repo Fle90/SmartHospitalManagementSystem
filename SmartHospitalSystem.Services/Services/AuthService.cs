@@ -55,9 +55,9 @@ namespace SmartHospitalSystem.Services.Services
         public async Task<IdentityResult> ChangePasswordAsync(string userId, ChangePasswordDto changePassword)
         {
             var user =  await userManager.FindByIdAsync(userId);
+            if (user == null) return IdentityResult.Failed(new IdentityError { Description = $"User With ID {userId} Not Found" });
             if (!user.IsActive)
                 throw new UnauthorizedAccessException("Account is disabled");
-            if (user == null) return IdentityResult.Failed(new IdentityError { Description = $"User With ID {userId} Not Found" });
             var result = await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
             return result;
         }

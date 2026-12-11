@@ -13,11 +13,6 @@ namespace SmartHospital.Controllers
     /// <summary>
     /// Authentication, registration and account management endpoints.
     /// </summary>
-    /// <remarks>
-    /// - Handles login, registration for patients and doctors, email confirmation, password reset and role assignment.
-    /// - Security-sensitive operations require appropriate roles (Admin for role assignment and doctor registration).
-    /// - Tokens are encoded for safe transport to the frontend.
-    /// </remarks>
     [Route("api/[controller]")]
     [ApiController]
     public class RegisterController : ControllerBase
@@ -38,16 +33,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Authenticates a user and returns an authentication response (for example a JWT).
         /// </summary>
-        /// <remarks>
-        /// - Validates credentials via the authentication service.
-        /// - On failure returns 401 Unauthorized with an error message.
-        /// </remarks>
-        /// <param name="model">Login DTO containing email and password.</param>
-        /// <returns>Returns an <see cref="AuthResponseDto"/> with token and user details on success.</returns>
-        /// <response code="200">Authentication successful; <see cref="AuthResponseDto"/> returned.</response>
-        /// <response code="400">Bad request - invalid payload.</response>
-        /// <response code="401">Unauthorized - invalid credentials.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("Login")]
         [AllowAnonymous]
         public async Task<IActionResult> Login([FromBody] LoginDto model)
@@ -63,17 +48,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Registers a new patient account and sends an email confirmation token.
         /// </summary>
-        /// <remarks>
-        /// - Creates an ApplicationUser and sends an encoded confirmation token via email.
-        /// - Frontend consumes the token to confirm the email address.
-        /// </remarks>
-        /// <param name="model">Registration DTO containing patient details and credentials.</param>
-        /// <returns>Returns 201 Created with confirmation link metadata on success.</returns>
-        /// <response code="201">User registered successfully; confirmation token provided to frontend.</response>
-        /// <response code="400">Bad request - validation errors.</response>
-        /// <response code="401">Unauthorized - not applicable for anonymous registration but included for completeness.</response>
-        /// <response code="409">Conflict - user already exists.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost]
         [AllowAnonymous]
         public async Task<IActionResult> RegisterPatient([FromBody] RegisterPatientDto model)
@@ -124,18 +98,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Registers a new doctor account (administrative action) and sends confirmation token.
         /// </summary>
-        /// <remarks>
-        /// - Role required: Admin.
-        /// - Creates doctor identity and sends activation email containing encoded token.
-        /// </remarks>
-        /// <param name="model">Doctor registration DTO.</param>
-        /// <returns>Returns 201 Created with confirmation link metadata on success.</returns>
-        /// <response code="201">Doctor registered successfully.</response>
-        /// <response code="400">Bad request - validation errors.</response>
-        /// <response code="401">Unauthorized - authentication required.</response>
-        /// <response code="403">Forbidden - caller lacks Admin role.</response>
-        /// <response code="409">Conflict - user already exists.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("Doctor")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> RegisterDoctor([FromBody] RegisterDoctorDto model)
@@ -186,18 +148,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Confirms a user's email address given an encoded token from the frontend.
         /// </summary>
-        /// <remarks>
-        /// - Token is Base64-url encoded when delivered to the frontend and decoded here.
-        /// - Successful confirmation enables the user to authenticate.
-        /// </remarks>
-        /// <param name="confirmEmail">DTO containing userId and encoded token.</param>
-        /// <returns>Returns 200 OK when confirmation succeeds.</returns>
-        /// <response code="200">Email confirmed successfully.</response>
-        /// <response code="400">Bad request - invalid token or payload.</response>
-        /// <response code="401">Unauthorized - authentication required.</response>
-        /// <response code="404">Not Found - user not found.</response>
-        /// <response code="409">Conflict - token expired or already used.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("ConfirmEmail")]
         [AllowAnonymous]
         public async Task<IActionResult> ConfirmEmail(ConfirmEmailDto confirmEmail)
@@ -216,17 +166,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Changes the password for the currently authenticated user.
         /// </summary>
-        /// <remarks>
-        /// - The current password is verified by the service/identity subsystem.
-        /// - Returns 200 OK on success.
-        /// </remarks>
-        /// <param name="model">Change password DTO containing current and new passwords.</param>
-        /// <returns>Returns confirmation message when successful.</returns>
-        /// <response code="200">Password changed successfully.</response>
-        /// <response code="400">Bad request - validation errors.</response>
-        /// <response code="401">Unauthorized - authentication required.</response>
-        /// <response code="404">Not Found - user not found.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("change-password")]
         [Authorize]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
@@ -252,15 +191,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Initiates a forgot-password flow by sending a reset link to the user's email.
         /// </summary>
-        /// <remarks>
-        /// - Anonymous endpoint: on success a neutral message is returned regardless of whether the email exists to avoid account enumeration.
-        /// - Reset token is Base64-url encoded for safe transport.
-        /// </remarks>
-        /// <param name="model">Forgot password DTO containing the user's email.</param>
-        /// <returns>Returns a neutral confirmation message indicating that a reset link was sent if the account exists.</returns>
-        /// <response code="200">Reset link sent (neutral response).</response>
-        /// <response code="400">Bad request - invalid input.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("ForgotPassword")]
         [AllowAnonymous]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto model)
@@ -304,15 +234,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Completes the password reset using the provided token and new password.
         /// </summary>
-        /// <remarks>
-        /// - Token is Base64-url encoded by the frontend and decoded here.
-        /// - Returns 200 OK on successful reset.
-        /// </remarks>
-        /// <param name="model">Reset password DTO containing email, token and new password.</param>
-        /// <returns>Confirmation message on success.</returns>
-        /// <response code="200">Password reset successfully.</response>
-        /// <response code="400">Bad request - invalid data or token.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("ResetPassword")]
         [AllowAnonymous]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto model)
@@ -333,19 +254,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Assigns a role to an existing user.
         /// </summary>
-        /// <remarks>
-        /// - Role required: Admin.
-        /// - Role assignment is audited and may change user privileges immediately.
-        /// </remarks>
-        /// <param name="model">DTO specifying the user id and role name to assign.</param>
-        /// <returns>Confirmation of assignment on success.</returns>
-        /// <response code="200">Role assigned successfully.</response>
-        /// <response code="400">Bad request - validation errors.</response>
-        /// <response code="401">Unauthorized - authentication required.</response>
-        /// <response code="403">Forbidden - caller lacks Admin role.</response>
-        /// <response code="404">Not Found - user or role not found.</response>
-        /// <response code="409">Conflict - role already assigned or other conflict.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("assign-role")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AssignRole([FromBody] AssignRoleDto model)
@@ -361,17 +269,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Adds a new employee account (doctor/other staff) and sends activation email.
         /// </summary>
-        /// <remarks>
-        /// - Roles allowed: Admin, Manager.
-        /// - Registration is created with a specified role name and an activation token is emailed.
-        /// </remarks>
-        /// <param name="model">Employee registration DTO with role and account details.</param>
-        /// <returns>Returns 201 Created with confirmation link metadata on success.</returns>
-        /// <response code="201">Employee added and activation email sent.</response>
-        /// <response code="400">Bad request - validation errors.</response>
-        /// <response code="401">Unauthorized - authentication required.</response>
-        /// <response code="403">Forbidden - caller lacks required role.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpPost("AddEmployee")]
         [Authorize(Roles = "Admin, Manager")]
         [ProducesResponseType(StatusCodes.Status201Created)]
@@ -423,16 +320,7 @@ namespace SmartHospital.Controllers
 
         /// <summary>
         /// endpoint to retrieve a paginated list of all users in the system.
-        ///</summary>
-        ///<remarks>
-        /// - Role required: Admin.
-        /// </remarks>
-        /// <returns>Returns a paginated list of users with their details.</returns>
-        /// <response code="200">Returns a paginated list of users.</response>
-        ///<response code="400">Bad request - invalid pagination parameters.</response>
-        /// <response code="401">Unauthorized - authentication required.</response> --!> (Authentication is required but not role-specific, so 401 is not applicable here.)
-        /// <response code="403">Forbidden - caller lacks Admin role.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
+        /// </summary>
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllUsers([FromQuery] PaginationParams? pp)
@@ -441,16 +329,8 @@ namespace SmartHospital.Controllers
             return Ok(users);
         }
         /// <summary>
-        ///  endpoint to retrieve a list of all roles defined in the system.
+        /// endpoint to retrieve a list of all roles defined in the system.
         /// </summary>
-        ///<remarks>
-        /// - Role required: Admin.
-        /// </remarks>
-        /// <returns>Returns a list of roles with their details.</returns>
-        /// <response code="200">Returns a list of roles.</response>
-        /// <response code="401">Unauthorized - authentication required.</response> --!> (Authentication is required but not role-specific, so 401 is not applicable here.)
-        /// <response code="403">Forbidden - caller lacks Admin role.</response>
-        /// <response code="500">Internal Server Error - unexpected error.</response>
         [HttpGet("roles")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllRoles()
@@ -459,21 +339,8 @@ namespace SmartHospital.Controllers
             return Ok(roles);
         }
         /// <summary>
-        ///  endpoint to retrieve a paginated list of all users assigned to a specific role.
+        /// endpoint to retrieve a paginated list of all users assigned to a specific role.
         /// </summary>
-        /// <param name="RoleName">
-        ///     The name of the role for which to retrieve assigned users. This should be a valid role defined in the system (e.g., "Admin", "Doctor", "Patient"). The endpoint will return all users who have been assigned this role, allowing administrators to manage and review role memberships effectively.
-        /// </param>
-        /// <param name="pp">
-        /// Optional pagination parameters to control the number of results returned and the page number. This allows for efficient retrieval of users in roles, especially when there are many users assigned to a particular role. The pagination parameters typically include 'PageNumber' and 'PageSize' to specify which subset of users to return in the response. If not provided, the endpoint may return a default set of users or all users in the role, depending on implementation.
-        /// </param>
-        /// <returns> 
-        ///  Returns a paginated list of users in the specified role. Each user entry includes basic details and their assigned roles for context.
-        /// </returns>
-        ///  <response code="200">Returns a paginated list of users in the specified role.</response>
-        ///  <response code="401">Unauthorized - authentication required.</response> 
-        ///  <response code="403">Forbidden - caller lacks Admin role.</response>
-        ///  <response code="404">Not Found - role not found.</response>
         [HttpGet("{RoleName}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllUsersInRole(string RoleName, [FromQuery] PaginationParams? pp)

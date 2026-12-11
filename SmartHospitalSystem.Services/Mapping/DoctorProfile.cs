@@ -11,7 +11,6 @@ namespace SmartHospitalSystem.Services.Mapping
     {
         public DoctorProfile()
         {
-            // CreateMap<Source, Destination>();
 
             CreateMap<Doctor, DoctorDto>()
                 .ForMember(dest=> dest.Specialty , opt => opt.MapFrom(src=> src.Specialization.Name));
@@ -20,7 +19,6 @@ namespace SmartHospitalSystem.Services.Mapping
                 ).ForMember(dest => dest.DoctorCount, opt => opt.MapFrom(src => src.Doctors.Count));
             CreateMap<DoctorSchedule, DoctorScheduleDto>();
 
-            //CreateMap<DoctorDto, Doctor>();
         }
     }
 }

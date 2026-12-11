@@ -21,9 +21,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Retrieves all available bank providers.
         /// </summary>
-        /// <returns>A list of available banks.</returns>
-        /// <response code="200">Banks were retrieved successfully.</response>
-        /// <response code="401">The user is not authenticated.</response>
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetBanksProvider()
@@ -33,11 +30,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Retrieves the cards associated with a specific bank.
         /// </summary>
-        /// <param name="id">The unique identifier of the bank.</param>
-        /// <returns>A list of cards associated with the specified bank.</returns>
-        /// <response code="200">The bank cards were retrieved successfully.</response>
-        /// <response code="401">The user is not authenticated.</response>
-        /// <response code="404">The specified bank was not found.</response>
         [HttpGet("{id}")]
         [Authorize]
         public async Task<IActionResult> GetCardsByBankId(int id) {

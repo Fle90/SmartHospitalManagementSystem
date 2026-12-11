@@ -10,9 +10,7 @@ namespace SmartHospitalSystem.Core.DTOs
         public string CardNumber { get; set; }
         public string HolderName { get; set; }
         public DateTime ExpiryDate { get; set; }
-        public int CVV { get; set; }
 
-        public decimal Balance { get; set; }
 
         public int BankProviderId { get; set; }
 

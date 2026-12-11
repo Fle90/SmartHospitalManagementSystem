@@ -13,9 +13,6 @@ namespace SmartHospitalSystem.Core.DTOs
         /// <summary>
         /// Name of the test category.
         /// </summary>
-        /// <remarks>
-        /// Validation: required, minimum length 2, maximum length 100.
-        /// </remarks>
         [Required(ErrorMessage = "Name Is Required")]
         [StringLength(100, MinimumLength = 2)]
         public string Name { get; set; }

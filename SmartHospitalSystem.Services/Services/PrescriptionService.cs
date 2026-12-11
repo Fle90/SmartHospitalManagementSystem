@@ -177,7 +177,7 @@ namespace SmartHospitalSystem.Services.Services
             };
         }
 
-        public async Task<PrescriptionDto> GetPrescriptionDetailsIdAsync(int prescriptionId)
+        public async Task<PrescriptionDto> GetPrescriptionDetailsIdAsync(int prescriptionId, string userId, bool isPatient)
         {
             var prescription= await prescriptionRepo.GetByIdAsync(
                 p => p.Id == prescriptionId,
@@ -185,14 +185,22 @@ namespace SmartHospitalSystem.Services.Services
                 );
             if (prescription == null)
                 throw new KeyNotFoundException("Prescription not found");
+            if (isPatient && prescription.Patient?.UserId != userId)
+                throw new UnauthorizedAccessException("You are not allowed to view this prescription.");
             return maaper.Map<PrescriptionDto>(prescription);
         }
 
         public async Task DispensedDrugAsync(int prescriptionId, int DugId, int Quantity)
         {
+            if (Quantity <= 0)
+                throw new ValidationException("Quantity must be greater than zero");
             var prescription = await prescriptionRepo.GetByIdAsync(p => p.Id == prescriptionId, q => q.Include(p => p.PrescriptionItems));
             if (prescription == null)
                 throw new KeyNotFoundException("Prescription not found");
+            if (prescription.Status == PrescriptionStatus.PendingPayment || prescription.Status == PrescriptionStatus.Cancelled)
+                throw new InvalidOperationException("Prescription is not ready to be dispensed");
+            if (!prescription.PrescriptionItems.Any(i => i.DrugCatalogId == DugId && Quantity <= i.Quantity))
+                throw new ValidationException("Drug or quantity does not match the prescription");
             var drug = await drugRepo.GetByIdAsync(d => d.Id == DugId);
             if (drug == null)
                 throw new KeyNotFoundException("Drug not found");
@@ -206,6 +214,8 @@ namespace SmartHospitalSystem.Services.Services
 
         public async Task UpdateStokeQ(int drugId, int quantity)
         {
+            if (quantity < 0)
+                throw new ValidationException("Stock quantity cannot be negative");
             var drug = await drugRepo.GetByIdAsync(d => d.Id == drugId);
             if (drug == null)
                 throw new KeyNotFoundException("Drug not found");

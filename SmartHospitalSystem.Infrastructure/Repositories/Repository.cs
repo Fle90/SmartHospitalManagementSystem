@@ -40,15 +40,6 @@ namespace SmartHospitalSystem.Infrastructure.Repositories
             await context.SaveChangesAsync();
         }
 
-        //public async Task<T> GetByIdAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] Includes)
-        //{
-        //    IQueryable<T> values = context.Set<T>();
-        //    foreach (var include in Includes)
-        //    {
-        //        values = values.Include(include);
-        //    }
-        //    return await values.FirstOrDefaultAsync(predicate);
-        //}
         public async Task<T> GetByIdAsync(Expression<Func<T, bool>> filter,Func<IQueryable<T>, IQueryable<T>> includeFunc = null)
         {
             IQueryable<T> query = context.Set<T>();
@@ -59,15 +50,6 @@ namespace SmartHospitalSystem.Infrastructure.Repositories
             return await query.FirstOrDefaultAsync(filter);
         }
 
-        //public async Task<IEnumerable<T>> GetAllAsync(params Expression<Func<T, object>>[] Includes)
-        //{
-        //    IQueryable<T> values = context.Set<T>();
-        //    foreach (var include in Includes)
-        //    {
-        //        values = values.Include(include);
-        //    }
-        //    return await values.ToListAsync();
-        //}
         public async Task<PaginationResult<T>> GetAllAsync(Expression<Func<T, bool>> filter = null, 
             PaginationParams? paginationParams = null, Func<IQueryable<T>, IQueryable<T>> includeFunc = null, Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null)
         {

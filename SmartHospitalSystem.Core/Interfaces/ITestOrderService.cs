@@ -15,10 +15,10 @@ namespace SmartHospitalSystem.Core.Interfaces
 
         Task<TestResult> UploadTestResultAsync(string userId,TestResultUploadDto testResultDto);
         Task<TestResultDto> GetTestResultByOrderIdAsync(int testOrderId, string userId, bool isPatient);
-        Task<TestOrderDto> GetOrderByIdAsync(int OrderId);
-        Task<TestResultDto> GetTestResultByIdAsync(int testResultId);
+        Task<TestOrderDto> GetOrderByIdAsync(int OrderId, string userId, bool isPatient);
+        Task<TestResultDto> GetTestResultByIdAsync(int testResultId, string userId, bool isPatient);
         Task<PaginationResult<TestOrderDto>> GetAllOrdersAsync(bool isManager ,PaginationParams? paginationParams);
-        Task<PaginationResult<TestOrderDto>> GetAppointmentOrdersAsync(int id , PaginationParams? paginationParams);
+        Task<PaginationResult<TestOrderDto>> GetAppointmentOrdersAsync(int id, string userId, bool isPatient, PaginationParams? paginationParams);
 
 
     }

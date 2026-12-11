@@ -10,7 +10,7 @@ namespace SmartHospitalSystem.Core.Interfaces
     {
         Task<PrescriptionDto> CreatePrescriptionAsync(PrescriptionRequestDto prescriptionRequest, string userId);
         Task<PaginationResult<PrescriptionDto>> GetPatientPrescriptionsAsync(string userId,PaginationParams? paginationParams);
-        Task<PrescriptionDto> GetPrescriptionDetailsIdAsync(int prescriptionId);
+        Task<PrescriptionDto> GetPrescriptionDetailsIdAsync(int prescriptionId, string userId, bool isPatient);
         Task<PaginationResult<DrugCatalogDto>> GetDrugCatalogAsync(PaginationParams? paginationParams);
         Task AddDrug(DrugCatalogDto drug);
         Task DispensedDrugAsync(int PrescriptionId,int DugId,int Quantity);

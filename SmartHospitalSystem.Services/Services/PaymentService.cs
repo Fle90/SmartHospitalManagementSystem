@@ -30,17 +30,20 @@ namespace SmartHospitalSystem.Services.Services
             paymentRepo = PaymentRepo;
         }
 
-        public async Task<PaymentDto> PayInvoiceAsync(CreatePaymentDto paymentDto)
+        public async Task<PaymentDto> PayInvoiceAsync(CreatePaymentDto paymentDto, string userId)
         {   
 
             var invoice = await invoiceRepo.GetByIdAsync(
                 i=> i.Id == paymentDto.InvoiceId,
                 q => q.Include(i => i.Items).ThenInclude(i => i.TestOrder)
                 .Include(i=> i.Appointment)
+                .Include(i => i.Patient)
                 );
 
 
-            if (invoice == null) throw new KeyNotFoundException("invoice not found"); ;
+            if (invoice == null) throw new KeyNotFoundException("invoice not found");
+            if (invoice.Patient?.UserId != userId)
+                throw new UnauthorizedAccessException("You are not allowed to pay this invoice.");
             if (invoice.InvoiceStatus == InvoiceStatus.Paid) throw new InvalidOperationException("Invoice fully paid and closed");
 
             BankCard customerCard = null;
@@ -92,7 +95,9 @@ namespace SmartHospitalSystem.Services.Services
                 invoice.InvoiceStatus = InvoiceStatus.Paid;
                 if (invoice.Appointment != null)
                 {
-                    invoice.Appointment.Status = AppoinmentStatus.Scheduled;
+                    // A later invoice (lab, pharmacy) must not reopen a completed appointment.
+                    if (invoice.Appointment.Status == AppoinmentStatus.Pending)
+                        invoice.Appointment.Status = AppoinmentStatus.Scheduled;
                     var relatedPrescriptions = await prescriptionRepo.GetAllAsync(
                         p => p.AppointmentId == invoice.AppointmentId && p.Status == PrescriptionStatus.PendingPayment
                     );

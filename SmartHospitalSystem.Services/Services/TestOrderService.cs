@@ -95,7 +95,7 @@ namespace SmartHospitalSystem.Services.Services
                 PageSize = pOrders.PageSize
             }; ;
         }
-        public async Task<TestOrderDto> GetOrderByIdAsync(int OrderId)
+        public async Task<TestOrderDto> GetOrderByIdAsync(int OrderId, string userId, bool isPatient)
         {
             var Order = await orderRepo.GetByIdAsync(
                 O => O.Id == OrderId,
@@ -104,6 +104,8 @@ namespace SmartHospitalSystem.Services.Services
                        .Include(O => O.Appointment)
                 );
             if (Order == null) throw new KeyNotFoundException("Order Not Found");
+            if (isPatient && Order.Patient?.UserId != userId)
+                throw new UnauthorizedAccessException("Access Denied");
 
             return mapper.Map<TestOrderDto>(Order);
         }
@@ -136,13 +138,15 @@ namespace SmartHospitalSystem.Services.Services
             }
             return mapper.Map<TestResultDto>(result);
         }
-        public async Task<TestResultDto> GetTestResultByIdAsync(int testResultId)
+        public async Task<TestResultDto> GetTestResultByIdAsync(int testResultId, string userId, bool isPatient)
         {
             var result = await resultRepo.GetByIdAsync(
                 R => R.Id == testResultId,
-                q => q.Include(R => R.TestOrder)
+                q => q.Include(R => R.TestOrder).ThenInclude(O => O.Patient)
                 );
             if (result == null) throw new KeyNotFoundException("Result Not Found");
+            if (isPatient && result.TestOrder?.Patient?.UserId != userId)
+                throw new UnauthorizedAccessException("Access Denied");
             return mapper.Map<TestResultDto>(result);
         }
 
@@ -182,7 +186,7 @@ namespace SmartHospitalSystem.Services.Services
                     await notificationService.SendNotificationAsync(
                     userId: patientUser.Id,
                     title: "طلب فحص جديد",
-                    message: $"تم طلب فحص {test.Name} وتمت إضافته للفاتورة", // افترض test.Name موجود
+                    message: $"تم طلب فحص {test.Name} وتمت إضافته للفاتورة",
                     type: "LabTestOrder",
                     relatedId: order.Id,
                     relatedType: "TestOrder"
@@ -260,7 +264,7 @@ namespace SmartHospitalSystem.Services.Services
                     title: "نتيجة الفحص جاهزة",
                     message: $"تم رفع نتيجة الفحص الخاص بك بتاريخ {order.OrderedOn:yyyy-MM-dd HH:mm}، يمكنك الاطلاع عليها الآن.",
                     type: "TestResult",
-                    relatedId: testResult.Id, // أو order.Id
+                    relatedId: testResult.Id,
                     relatedType: "TestResult"
                 );
             }
@@ -274,7 +278,7 @@ namespace SmartHospitalSystem.Services.Services
                     title: "نتيجة الفحص جاهزة",
                     message: $"تم رفع نتيجة الفحص الذي طلبته بتاريخ {order.OrderedOn:yyyy-MM-dd HH:mm}، يمكنك الاطلاع عليها الآن.",
                     type: "TestResult",
-                    relatedId: testResult.Id, // أو order.Id
+                    relatedId: testResult.Id,
                     relatedType: "TestResult"
                 );
             }
@@ -304,10 +308,12 @@ namespace SmartHospitalSystem.Services.Services
             };
         }
 
-        public async Task<PaginationResult<TestOrderDto>> GetAppointmentOrdersAsync(int id, PaginationParams? paginationParams)
+        public async Task<PaginationResult<TestOrderDto>> GetAppointmentOrdersAsync(int id, string userId, bool isPatient, PaginationParams? paginationParams)
         {
-            var app = await appRepo.GetByIdAsync(A => A.Id == id);
+            var app = await appRepo.GetByIdAsync(A => A.Id == id, q => q.Include(A => A.Patient));
             if (app == null) throw new KeyNotFoundException("Appointment Not Found");
+            if (isPatient && app.Patient?.UserId != userId)
+                throw new UnauthorizedAccessException("Access Denied");
              var orders = await orderRepo.GetAllAsync(
                 O => O.AppointmentId == id,
                 paginationParams,

@@ -187,7 +187,7 @@ namespace SmartHospitalSystem.Services.Services
                         }
                         catch (Exception ex)
                         {
-                            logger.LogError("Failed to send cancellation email", ex);
+                            logger.LogError(ex, "Failed to send cancellation email");
                         }
                     }
                 }
@@ -453,7 +453,6 @@ namespace SmartHospitalSystem.Services.Services
 
         private static DateTime NormalizeToSlot(DateTime dt)
         {
-            // مثال: يثبت الوقت على أقرب slot نصف ساعة
             var minute = dt.Minute < 30 ? 0 : 30;
             return new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, minute, 0, DateTimeKind.Unspecified);
         }
@@ -480,7 +479,6 @@ namespace SmartHospitalSystem.Services.Services
 
             if (slotTime <= nowSudan)
                 throw new InvalidOperationException("Cannot book an appointment in the past.");
-            // لو داير تمنع أي وقت غير مضبوظ على 00 أو 30
             if (requestedTime.Minute != 0 && requestedTime.Minute != 30)
                 throw new InvalidOperationException("Please choose a 30-minute appointment slot.");
 

@@ -17,7 +17,6 @@ public class DoctorRecommendationService : IDoctorRecommendationService
     private readonly IRepository<Specialization> _dbContext;
     private readonly string _apiKey;
     private const string _apiUrl = "https://api.groq.com/openai/v1/chat/completions";
-    //private const string _model = "llama-3.3-70b-versatile";
     private const string _model = "openai/gpt-oss-120b";
 
     public DoctorRecommendationService(

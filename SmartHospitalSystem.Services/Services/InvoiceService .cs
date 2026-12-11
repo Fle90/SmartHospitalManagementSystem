@@ -245,14 +245,16 @@ namespace SmartHospitalSystem.Services.Services
             return MapInvoiceItemToDto(item);
         }
 
-        public async Task<InvoiceDto> GetInvoiceByIdAsync(int invoiceId)
+        public async Task<InvoiceDto> GetInvoiceByIdAsync(int invoiceId, string userId, bool isPatient)
         {
             var invoice = await invoiceRepo.GetByIdAsync(
                 i=> i.Id == invoiceId,
-                q=> q.Include(i => i.Items)
+                q=> q.Include(i => i.Items).Include(i => i.Patient)
                 );
 
             if (invoice == null) throw new KeyNotFoundException("Invoice Not Found");
+            if (isPatient && invoice.Patient?.UserId != userId)
+                throw new UnauthorizedAccessException("You are not allowed to view this invoice.");
 
             return MapInvoiceToDto(invoice);
         }

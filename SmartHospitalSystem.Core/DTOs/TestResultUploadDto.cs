@@ -13,14 +13,12 @@ namespace SmartHospitalSystem.Core.DTOs
         /// <summary>
         /// Identifier of the test order to which this result belongs.
         /// </summary>
-        /// <remarks>Validation: required.</remarks>
         [Required]
         public int TestOrderId { get; set; }
 
         /// <summary>
         /// Type of the test result.
         /// </summary>
-        /// <remarks>Validation: required. Indicates how the result payload should be interpreted.</remarks>
         [Required]
         public TestResultType ResultType { get; set; }
 

@@ -11,7 +11,6 @@ namespace SmartHospitalSystem.Services.Mapping
     {
         public AuthProfile()
         {
-            // CreateMap<Source, Destination>();
             CreateMap<RegisterDoctorDto, Doctor>().ForMember(dest => dest.SpecializationId, opt => opt.MapFrom(src => src.SpecialtyID));
             CreateMap<ApplicationUser,UserDto>()
                 .ForMember(dest => dest.PatientInfo, opt => opt.MapFrom(src => src.PatientProfile))

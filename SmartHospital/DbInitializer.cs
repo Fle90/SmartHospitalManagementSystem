@@ -67,6 +67,13 @@ namespace SmartHospital
     "Hassan","Osman","Ibrahim","Abdelrahman","Yousif","Salah"
 };
 
+        // Demo accounts are only created when SeedSettings:Password is configured.
+        private static string? GetSeedPassword(IServiceProvider serviceProvider)
+        {
+            var password = serviceProvider.GetRequiredService<IConfiguration>()["SeedSettings:Password"];
+            return string.IsNullOrWhiteSpace(password) ? null : password;
+        }
+
         public static async Task SeedRolesAndAdminAsync(IServiceProvider serviceProvider)
         {
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -86,7 +93,8 @@ namespace SmartHospital
             var adminEmail = "admin@hospital.com"; 
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
-            if (adminUser == null)
+            var seedPassword = GetSeedPassword(serviceProvider);
+            if (adminUser == null && seedPassword != null)
             {
                 var superAdmin = new ApplicationUser
                 {
@@ -95,7 +103,7 @@ namespace SmartHospital
                     EmailConfirmed = true 
                 };
 
-                var createPowerUser = await userManager.CreateAsync(superAdmin, "Admin@123");
+                var createPowerUser = await userManager.CreateAsync(superAdmin, seedPassword);
                 if (createPowerUser.Succeeded)
                 {
                     await userManager.AddToRoleAsync(superAdmin, "Admin");
@@ -104,13 +112,16 @@ namespace SmartHospital
         }
         public static async Task SeedStaffUsersAsync(IServiceProvider serviceProvider)
         {
+            var seedPassword = GetSeedPassword(serviceProvider);
+            if (seedPassword == null) return;
+
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
             var staffAccounts = new[]
             {
-        new { Email = "pharmacist@hospital.com", Role = "Pharmacist",     Password = "Pharmacist@123" },
-        new { Email = "labtech@hospital.com",     Role = "LabTechnician", Password = "LabTech@123" },
-        new { Email = "manager@hospital.com",     Role = "Manager",       Password = "Manager@123" },
+        new { Email = "pharmacist@hospital.com", Role = "Pharmacist" },
+        new { Email = "labtech@hospital.com",     Role = "LabTechnician" },
+        new { Email = "manager@hospital.com",     Role = "Manager" },
     };
 
             foreach (var acc in staffAccounts)
@@ -125,7 +136,7 @@ namespace SmartHospital
                     EmailConfirmed = true
                 };
 
-                var result = await userManager.CreateAsync(user, acc.Password);
+                var result = await userManager.CreateAsync(user, seedPassword);
                 if (result.Succeeded)
                 {
                     await userManager.AddToRoleAsync(user, acc.Role);
@@ -134,6 +145,9 @@ namespace SmartHospital
         }
         public static async Task SeedMassivePatientsAsync(IServiceProvider serviceProvider,int numberOfPatients = 500)
         {
+            var seedPassword = GetSeedPassword(serviceProvider);
+            if (seedPassword == null) return;
+
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var context = serviceProvider.GetRequiredService<HospitalDbContext>();
 
@@ -162,7 +176,7 @@ namespace SmartHospital
                     EmailConfirmed = true
                 };
 
-                var userResult = await userManager.CreateAsync(user, "Patient@123");
+                var userResult = await userManager.CreateAsync(user, seedPassword);
                 if (!userResult.Succeeded)
                     continue;
 
@@ -235,6 +249,8 @@ namespace SmartHospital
         }
         public static async Task SeedDoctorsAsync(IServiceProvider serviceProvider)
         {
+            var seedPassword = GetSeedPassword(serviceProvider);
+            if (seedPassword == null) return;
 
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var context = serviceProvider.GetRequiredService<HospitalDbContext>();
@@ -262,7 +278,7 @@ namespace SmartHospital
                     },
                     new TimeSpan(8, 0, 0),
                     new TimeSpan(14, 0, 0),
-                    random
+                    random, seedPassword
                 );
 
                 // ================= EVENING DOCTOR =================
@@ -281,7 +297,7 @@ namespace SmartHospital
                     },
                     new TimeSpan(14, 0, 0),
                     new TimeSpan(20, 0, 0),
-                    random
+                    random, seedPassword
                 );
             }
         }
@@ -295,7 +311,8 @@ namespace SmartHospital
         DayOfWeek[] workingDays,
         TimeSpan startTime,
         TimeSpan endTime,
-        Random random)
+        Random random,
+        string password)
         {
             string[] DoctorFirstNames = { "Ahmed", "Mohamed", "Fatima", "Mona", "Omer", "Sara" };
             string[] DoctorLastNames = { "Ali", "Osman", "Hassan", "Ibrahim", "Abbas" };
@@ -316,7 +333,7 @@ namespace SmartHospital
                 EmailConfirmed = true
             };
 
-            var result = await userManager.CreateAsync(user, "Doctor@123");
+            var result = await userManager.CreateAsync(user, password);
             if (!result.Succeeded)
                 return;
 
@@ -722,6 +739,8 @@ namespace SmartHospital
         // ---------------------------
         public static async Task SeedAppointmentsWithFullDataAsync(IServiceProvider serviceProvider, int numberOfAppointments = 300)
         {
+            if (GetSeedPassword(serviceProvider) == null) return;
+
             var context = serviceProvider.GetRequiredService<HospitalDbContext>();
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 

@@ -1,113 +1,101 @@
 # Smart Hospital Management System
 
-1. Project Title & Overview
+Back-end REST API for a hospital: appointments, prescriptions, lab tests, insurance, billing and payments. Built with ASP.NET Core and SQL Server.
 
-Smart Hospital Management System
+This was my graduation project at Al-Mughtarebeen University. I worked on the back end (APIs, business logic and database). My teammates built the front end, which is not part of this repository.
 
-This solution implements a hospital management back-end built with .NET 10 and C#. It exposes a RESTful ASP.NET Core Web API for managing patients, appointments, staff, billing, and related clinical workflows. The codebase follows a layered architecture separating domain, application logic, and infrastructure concerns to improve maintainability, testability, and extensibility.
+## Features
 
-2. Solution Architecture
+- **Accounts and roles:** JWT authentication with ASP.NET Core Identity. Six roles: Admin, Manager, Doctor, Patient, Pharmacist and Lab Technician. Email confirmation and password reset.
+- **Appointments:** 30-minute slots checked against the doctor's schedule. A patient can pick a time or get the first free slot in the next 14 days.
+- **Billing and insurance:** each insurance plan has its own coverage percentage for appointments, lab tests and medication. Lab tests and drugs are added to the appointment's invoice.
+- **Payments:** cash or a simulated bank card. Cancelling a paid appointment records a refund.
+- **Prescriptions and pharmacy:** drug catalog, stock levels and dispensing.
+- **Laboratory:** test catalog, orders and results (numeric, text or file).
+- **Notifications:** in-app notifications and a cancellation email.
+- **Symptom assistant:** suggests a medical specialization from the patient's described symptoms, using a model hosted on Groq.
 
-The solution is organized into one Web API project and three class library projects that form a layered architecture. Typical project roles (adjust names to match the solution if different):
+## How a visit works
 
-- Web API project (e.g., SmartHospital.Api)
-  - Responsibility: HTTP endpoints, request/response models (DTOs), controller layer, authentication and authorization, input validation, OpenAPI/Swagger, hosting configuration and middleware pipeline.
+1. The patient books an appointment. It starts as `Pending` and an invoice is created with the insurance discount applied.
+2. The patient pays the invoice and the appointment becomes `Scheduled`.
+3. The doctor can order lab tests and write a prescription. Their cost goes on an invoice.
+4. After payment, the lab can upload results and the pharmacist can dispense the drugs.
+5. The doctor completes the appointment with notes.
 
-- Domain project (Class Library) (e.g., SmartHospital.Domain)
-  - Responsibility: core domain entities, value objects, domain-level enums, domain exceptions and basic domain rules. This project has no external dependencies and represents the single source of truth for business concepts.
+## Tech stack
 
-- Application project (Class Library) (e.g., SmartHospital.Application)
-  - Responsibility: service interfaces, use cases (application services), DTOs, commands and queries, and orchestration of domain logic. It defines boundaries and contracts used by the API and the infrastructure layer.
+.NET 10, ASP.NET Core Web API, Entity Framework Core 10, SQL Server, ASP.NET Core Identity, JWT, AutoMapper, Swagger.
 
-- Infrastructure project (Class Library) (e.g., SmartHospital.Infrastructure)
-  - Responsibility: persistence (EF Core DbContext, repository implementations), migrations, external integrations (email, file storage, third-party APIs), concrete implementations of application interfaces, and DI registration extensions.
+## Project structure
 
-3. Tech Stack
+| Project | Contents |
+|---|---|
+| `SmartHospital` | Controllers, startup, error handling middleware, data seeding |
+| `SmartHospitalSystem.Services` | Business logic and AutoMapper profiles |
+| `SmartHospitalSystem.Infrastructure` | `DbContext`, entity configurations, migrations, generic repository |
+| `SmartHospitalSystem.Core` | Entities, enums, DTOs and interfaces |
 
-- .NET 10
-- C# 12 (or the C# version supported by .NET 10)
-- ASP.NET Core Web API
-- Entity Framework Core (EF Core) for ORM and migrations
-- SQL Server (local or managed instance) as the primary relational datastore
-- JWT (JSON Web Tokens) Authentication for securing endpoints
-- Groq AI API for AI-powered capabilities (example: triage suggestions, natural language summaries). The solution provides integration points but requires a Groq API key configured at runtime.
+## Getting started
 
-4. Configuration Setup
+You need the .NET 10 SDK and a SQL Server instance.
 
-1. At the repository root there is an example configuration file named appsettings.Example.json. Do not commit secrets into source control.
-2. Create a local configuration file by copying the example file to appsettings.json:
+**1. Create the settings file**
 
-   - Windows / PowerShell:
+```bash
+cp SmartHospital/appsettings.Example.json SmartHospital/appsettings.json
+```
 
-	 copy .\appsettings.Example.json .\appsettings.json
+Then edit `SmartHospital/appsettings.json`:
 
-   - macOS / Linux:
+| Setting | Purpose |
+|---|---|
+| `ConnectionStrings:DefaultConnection` | SQL Server connection string |
+| `JwtSettings:Key` | Signing key, a long random string (required) |
+| `SeedSettings:Password` | Password for the demo accounts. At least 6 characters with upper case, lower case and a digit. Leave empty to skip demo users and appointments |
+| `EmailSettings` | SMTP account used for confirmation and reset emails |
+| `AiSettings:GroqApiKey` | Needed only for the symptom assistant |
+| `FrontendUrl` | Allowed CORS origin and base address for email links |
 
-	 cp ./appsettings.Example.json ./appsettings.json
+`appsettings.json` is ignored by Git. Keep real secrets out of the repository.
 
-3. Edit appsettings.json and update values for:
-   - ConnectionStrings: set the SQL Server connection string (Server, Database, User Id, Password or use Integrated Security)
-   - Jwt: set the Issuer, Audience, and Secret (store the secret securely in production)
-   - Groq: set ApiKey and any endpoint configuration
-   - Any other environment-specific settings (logging, third-party credentials)
+**2. Create the database and run**
 
-Note: The repository .gitignore intentionally ignores appsettings.json to prevent accidentally committing sensitive values. Keep appsettings.Example.json in source control as the template.
+```bash
+cd SmartHospital
+dotnet tool restore
+dotnet ef database update --project ../SmartHospitalSystem.Infrastructure --startup-project .
+dotnet run
+```
 
-5. Database Migrations & Setup
+With `EnableSwaggerInProduction` set to `true` (the default in the example file), Swagger UI is at `/swagger` on the address printed in the console.
 
-This project uses EF Core migrations in the Infrastructure project. The examples below assume the infrastructure project is named SmartHospital.Infrastructure and the API project is SmartHospital.Api. Replace these names with the actual project names if different.
+**3. Sign in**
 
-1. Ensure the CLI tools are available and restore packages:
+If you set `SeedSettings:Password`, these demo accounts are created with it: `admin@hospital.com`, `manager@hospital.com`, `pharmacist@hospital.com`, `labtech@hospital.com` and `patient1@hospital.com`.
 
-   dotnet restore
+Send `POST /api/Register/Login`, then pass the returned token as `Authorization: Bearer <token>` (for example in Postman).
 
-2. Add a migration (from repository root):
+## API overview
 
-   dotnet ef migrations add InitialCreate --project SmartHospital.Infrastructure --startup-project SmartHospital.Api --output-dir Migrations
+| Route | Area |
+|---|---|
+| `/api/Register` | Login, registration, passwords, roles |
+| `/api/Appointment` | Booking, cancelling, completing, medical history |
+| `/api/Doctor`, `/api/DoctorSchedule` | Doctor profiles and working hours |
+| `/api/Patient` | Patient profiles and insurance |
+| `/api/Invoice`, `/api/Payment`, `/api/Banks` | Billing and payments |
+| `/api/Prescription` | Prescriptions and drug catalog |
+| `/api/TestCatalog`, `/api/TestOrder` | Lab tests, orders and results |
+| `/api/Notification` | User notifications |
+| `/api/Chatbot` | Symptom assistant |
 
-3. Apply migrations to the configured database:
+## Known limitations
 
-   dotnet ef database update --project SmartHospital.Infrastructure --startup-project SmartHospital.Api
-
-4. If using SQL Server locally, verify the connection string in appsettings.json and ensure the database server is reachable. For automated environments, prefer applying migrations at deployment time or via CI/CD pipelines.
-
-6. How to Run the API
-
-1. Using Visual Studio
-   - Open SmartHospital.slnx in Visual Studio 2026.
-   - Ensure the Web API project is set as the startup project.
-   - Build the solution and run (F5) or Start Without Debugging (Ctrl+F5).
-
-2. Using the .NET CLI
-   - From the repository root, run (replace project path if different):
-
-	 dotnet run --project SmartHospital.Api
-
-3. Verify
-   - After startup, API endpoints are typically available at https://localhost:5001 or http://localhost:5000 depending on your launch settings.
-   - Swagger / OpenAPI UI is usually available at /swagger when enabled in development.
-
-7. Key Features & AI Integration
-
-- Core features:
-  - Patient management (create, update, search)
-  - Appointment scheduling and calendar integration
-  - Staff and role management with JWT-based authentication and role-based authorization
-  - Billing and invoices endpoints
-  - Audit logging and basic telemetry hooks
-
-- AI Integration (Groq AI API):
-  - The solution includes an integration point in the Infrastructure layer for calling Groq AI APIs. Typical uses:
-	- Clinical note summarization
-	- Suggesting triage categories or appointment prioritization
-	- Intelligent search and semantic querying over patient notes
-  - Configure the Groq API key in appsettings.json (or environment variables) under the Groq section. Example environment variable name: GROQ_API_KEY.
-  - Ensure calls to external AI services are performed asynchronously and protected with retries, timeouts, and circuit-breaker patterns where appropriate.
-
-Notes and Recommendations
-
-- Secrets & production: use managed secret stores (Azure Key Vault, AWS Secrets Manager, or environment variables) for JWT secrets, database credentials, and API keys in production.
-- CI/CD: apply database migrations as part of a controlled deployment pipeline and run integration tests against a disposable database instance when possible.
-- Tests: keep unit tests focused on the Application and Domain projects; use test doubles (mocks/fakes) for external dependencies.
-
-If you want, I can add example launch profiles, a sample appsettings.Example.json, or a Make/PowerShell script to simplify common tasks.
+- Payments are simulated. There is no real payment gateway, and demo cards are not linked to users.
+- Choosing cash marks an invoice as paid without confirmation from a cashier.
+- Unpaid appointments are not cancelled automatically yet.
+- Uploaded lab result files are served as static files without an authorization check.
+- Patients can attach an insurance plan to their account without verification.
+- Dispensing does not track how much of a prescribed quantity was already given.
+- There are no automated tests yet.

@@ -25,8 +25,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Retrieves the current user's notifications with pagination.
         /// </summary>
-        /// <param name="paginationParams">Optional pagination parameters (page, pageSize, etc.) supplied via query string.</param>
-        /// <returns>A paginated list of notifications.</returns>
         [HttpGet]
         public async Task<ActionResult<NotificationDto>> GetUserNotifications([FromQuery] PaginationParams? paginationParams)
         {
@@ -38,7 +36,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Retrieves the total count of unread notifications for the current user.
         /// </summary>
-        /// <returns>The unread notifications count.</returns>
         [HttpGet("unread-count")]
         public async Task<ActionResult> GetUnreadCount()
         {
@@ -50,8 +47,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Marks a specific notification as read.
         /// </summary>
-        /// <param name="id">The ID of the notification.</param>
-        /// <returns>Status indicating success or failure.</returns>
         [HttpPut("{id}/read")]
         public async Task<ActionResult> MarkAsRead(int id)
         {
@@ -65,7 +60,6 @@ namespace SmartHospital.Controllers
         /// <summary>
         /// Marks all unread notifications for the current user as read.
         /// </summary>
-        /// <returns>Status indicating success.</returns>
         [HttpPut("read-all")]
         public async Task<ActionResult> MarkAllAsRead()
         {

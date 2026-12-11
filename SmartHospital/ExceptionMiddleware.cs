@@ -6,11 +6,13 @@ namespace SmartHospital
     {
         private readonly RequestDelegate next;
         private readonly ILogger<ExceptionMiddleware> logger;
+        private readonly IHostEnvironment env;
 
-        public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
+        public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger, IHostEnvironment env)
         {
             this.next = next;
             this.logger = logger;
+            this.env = env;
         }
         public async Task InvokeAsync(HttpContext context)
         {
@@ -64,13 +66,11 @@ namespace SmartHospital
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
                 
-                var realError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                var message = env.IsDevelopment()
+                    ? ex.InnerException?.Message ?? ex.Message
+                    : "An unexpected error occurred.";
 
-                await context.Response.WriteAsJsonAsync(new
-                {
-                    message = realError, 
-                    details = ex.StackTrace 
-                });
+                await context.Response.WriteAsJsonAsync(new { message });
             }
         }
 
